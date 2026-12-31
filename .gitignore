@@ -136,3 +136,9 @@ gradle-app.setting
 .classpath
 
 gradle.properties
+.workbuddy/
+
+# AI development frameworks (local-only generated assets)
+.codegraph/
+.codebuddy/
+.trellis/

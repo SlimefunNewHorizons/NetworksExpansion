@@ -1,13 +1,26 @@
 package com.ytdd9527.networksexpansion.implementation;
 
 import com.balugaq.netex.api.enums.StorageUnitType;
+import com.ytdd9527.networksexpansion.api.cell.VoidCell;
+import com.ytdd9527.networksexpansion.core.items.AuthorHead;
+import com.ytdd9527.networksexpansion.core.items.Blueprint;
 import com.ytdd9527.networksexpansion.core.items.SpecialSlimefunItem;
-import com.ytdd9527.networksexpansion.core.items.machines.AdvancedAutoCrafter;
-import com.ytdd9527.networksexpansion.core.items.machines.AutoCrafter;
-import com.ytdd9527.networksexpansion.core.items.machines.BlueprintEncoder;
-import com.ytdd9527.networksexpansion.core.items.unusable.AuthorHead;
-import com.ytdd9527.networksexpansion.core.items.unusable.Blueprint;
-import com.ytdd9527.networksexpansion.core.items.unusable.UnusableSlimefunItem;
+import com.ytdd9527.networksexpansion.core.items.UnusableSlimefunItem;
+import com.ytdd9527.networksexpansion.core.machines.AdvancedAutoCrafter;
+import com.ytdd9527.networksexpansion.core.machines.AutoCrafter;
+import com.ytdd9527.networksexpansion.core.machines.BlueprintEncoder;
+import com.ytdd9527.networksexpansion.implementation.items.assembly.core.AssemblyCard;
+import com.ytdd9527.networksexpansion.implementation.items.assembly.core.OverclockCore;
+import com.ytdd9527.networksexpansion.implementation.items.assembly.core.SmartCore;
+import com.ytdd9527.networksexpansion.implementation.items.cell.ChainBrush;
+import com.ytdd9527.networksexpansion.implementation.items.cell.ChainConfigurator;
+import com.ytdd9527.networksexpansion.implementation.items.chain.ChainModuleItem;
+import com.ytdd9527.networksexpansion.implementation.items.collect.CollectRune;
+import com.ytdd9527.networksexpansion.implementation.items.drive.ChannelConfigurator;
+import com.ytdd9527.networksexpansion.implementation.items.filler.ContainerFiller;
+import com.ytdd9527.networksexpansion.implementation.machines.assembly.AssemblyDrive;
+import com.ytdd9527.networksexpansion.implementation.machines.assembly.AssemblyMonitor;
+import com.ytdd9527.networksexpansion.implementation.machines.assembly.AssemblyWorkshop;
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.power.power_outlet.line.LinePowerOutlet;
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.line.advanced.AdvancedLineTransfer;
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.line.advanced.AdvancedLineTransferBestPusher;
@@ -34,6 +47,14 @@ import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.poi
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.point.basic.TransferMorePusher;
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.point.basic.TransferPusher;
 import com.ytdd9527.networksexpansion.implementation.machines.cargo.transfer.point.basic.WhitelistedTransferGrabber;
+import com.ytdd9527.networksexpansion.implementation.machines.chain.ChainGrabber;
+import com.ytdd9527.networksexpansion.implementation.machines.chain.ChainPusher;
+import com.ytdd9527.networksexpansion.implementation.machines.chain.ChainTransceiver;
+import com.ytdd9527.networksexpansion.implementation.machines.converter.CellCleaner;
+import com.ytdd9527.networksexpansion.implementation.machines.converter.CellConverter;
+import com.ytdd9527.networksexpansion.implementation.machines.drive.CellDrive;
+import com.ytdd9527.networksexpansion.implementation.machines.drive.DriveMonitor;
+import com.ytdd9527.networksexpansion.implementation.machines.drive.EnderDrive;
 import com.ytdd9527.networksexpansion.implementation.machines.managers.CrafterManager;
 import com.ytdd9527.networksexpansion.implementation.machines.managers.DrawerManager;
 import com.ytdd9527.networksexpansion.implementation.machines.managers.QuantumManager;
@@ -49,22 +70,24 @@ import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.AdvancedVacuum;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.AdvancedWirelessTransmitter;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.DueMachine;
-import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.HangingGridNewStyle;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.NetworkBlueprintDecoder;
-import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.NetworkCraftingGridNewStyle;
-import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.NetworkGridNewStyle;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.NetworkInputOnlyMonitor;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.NetworkOutputOnlyMonitor;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.Offsetter;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.SmartGrabber;
-import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.SmartNetworkCraftingGridNewStyle;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.SmartPusher;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.SuperTrash;
 import com.ytdd9527.networksexpansion.implementation.machines.networks.advanced.SwitchingMonitor;
+import com.ytdd9527.networksexpansion.implementation.machines.networks.grids.HangingGridNewStyle;
+import com.ytdd9527.networksexpansion.implementation.machines.networks.grids.NetworkCraftingGridNewStyle;
+import com.ytdd9527.networksexpansion.implementation.machines.networks.grids.NetworkGridNewStyle;
+import com.ytdd9527.networksexpansion.implementation.machines.networks.grids.SmartNetworkCraftingGridNewStyle;
+import com.ytdd9527.networksexpansion.implementation.machines.networks.grids.visual.VisualGrid;
 import com.ytdd9527.networksexpansion.implementation.machines.unit.NetworksDrawer;
 import com.ytdd9527.networksexpansion.implementation.machines.viewer.ItemFlowViewer;
 import com.ytdd9527.networksexpansion.implementation.tools.CargoNodeQuickTool;
 import com.ytdd9527.networksexpansion.implementation.tools.DueMachineConfigurator;
+import com.ytdd9527.networksexpansion.implementation.tools.ItemFramePasteStick;
 import com.ytdd9527.networksexpansion.implementation.tools.ItemMover;
 import com.ytdd9527.networksexpansion.implementation.tools.NetworksInfoTool;
 import com.ytdd9527.networksexpansion.implementation.tools.StatusViewer;
@@ -734,6 +757,78 @@ public class ExpansionItems {
         ExpansionWorkbench.TYPE,
         ExpansionRecipes.LINE_TRANSFER_VANILLA_GRABBER);
 
+    public static final ChainGrabber CHAIN_GRABBER = new ChainGrabber(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CHAIN_GRABBER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_GRABBER);
+
+    public static final ChainPusher CHAIN_PUSHER = new ChainPusher(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CHAIN_PUSHER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_PUSHER);
+
+    public static final ChainTransceiver CHAIN_TRANSCEIVER = new ChainTransceiver(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CHAIN_TRANSCEIVER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_TRANSCEIVER);
+
+    public static final ChainModuleItem CHAIN_MODULE_RANGE = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_RANGE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_RANGE);
+
+    public static final ChainModuleItem CHAIN_MODULE_CAPACITY = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_CAPACITY,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_CAPACITY);
+
+    public static final ChainModuleItem CHAIN_MODULE_MODE = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_MODE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_MODE);
+
+    public static final ChainModuleItem CHAIN_MODULE_VANILLA = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_VANILLA,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_VANILLA);
+
+    public static final ChainModuleItem CHAIN_MODULE_MULTI_DIRECTION = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_MULTI_DIRECTION,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_MULTI_DIRECTION);
+
+    public static final ChainModuleItem CHAIN_MODULE_BINDING = new ChainModuleItem(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_MODULE_BINDING,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_MODULE_BINDING);
+
+    public static final ChainConfigurator CHAIN_CONFIGURATOR = new ChainConfigurator(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_CONFIGURATOR,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_CONFIGURATOR);
+
+    public static final ChainBrush CHAIN_BRUSH = new ChainBrush(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHAIN_BRUSH,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHAIN_BRUSH);
+
+    public static final CollectRune RUNE_COLLECT = new CollectRune(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.RUNE_COLLECT,
+        RecipeType.NULL,
+        ExpansionRecipes.RUNE_COLLECT);
+
     public static final AdvancedLineTransferPusher ADVANCED_LINE_TRANSFER_PUSHER = new AdvancedLineTransferPusher(
         ExpansionItemsMenus.MENU_CARGO_SYSTEM,
         ExpansionItemStacks.ADVANCED_LINE_TRANSFER_PUSHER,
@@ -1190,6 +1285,12 @@ public class ExpansionItems {
         ExpansionWorkbench.TYPE,
         ExpansionRecipes.ITEM_MOVER);
 
+    public static final SpecialSlimefunItem ITEM_FRAME_PASTE_STICK = new ItemFramePasteStick(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.ITEM_FRAME_PASTE_STICK,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ITEM_FRAME_PASTE_STICK);
+
     public static final NetworkBlueprintDecoder NETWORK_BLUEPRINT_DECODER = new NetworkBlueprintDecoder(
         ExpansionItemsMenus.MENU_FUNCTIONAL_MACHINE,
         ExpansionItemStacks.NETWORK_BLUEPRINT_DECODER,
@@ -1281,64 +1382,36 @@ public class ExpansionItems {
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_1 = new UnusableSlimefunItem(
+    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCEMENT_01 = new UnusableSlimefunItem(
         ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_1,
+        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCEMENT_01,
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_2 = new UnusableSlimefunItem(
+    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCEMENT_02 = new UnusableSlimefunItem(
         ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_2,
+        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCEMENT_02,
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_3 = new UnusableSlimefunItem(
+    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCEMENT_03 = new UnusableSlimefunItem(
         ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_3,
+        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCEMENT_03,
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_4 = new UnusableSlimefunItem(
+    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCEMENT_04 = new UnusableSlimefunItem(
         ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_4,
+        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCEMENT_04,
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_5 = new UnusableSlimefunItem(
+    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCEMENT_05 = new UnusableSlimefunItem(
         ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_5,
+        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCEMENT_05,
         RecipeType.NULL,
         ExpansionRecipes.NULL);
 
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_6 = new UnusableSlimefunItem(
-        ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_6,
-        RecipeType.NULL,
-        ExpansionRecipes.NULL);
-
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_7 = new UnusableSlimefunItem(
-        ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_7,
-        RecipeType.NULL,
-        ExpansionRecipes.NULL);
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_8 = new UnusableSlimefunItem(
-        ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_8,
-        RecipeType.NULL,
-        ExpansionRecipes.NULL);
-
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_9 = new UnusableSlimefunItem(
-        ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_9,
-        RecipeType.NULL,
-        ExpansionRecipes.NULL);
-
-    public static final UnusableSlimefunItem NTW_EXPANSION_ANNOUNCE_10 = new UnusableSlimefunItem(
-        ExpansionItemsMenus.MENU_TROPHY,
-        ExpansionItemStacks.NTW_EXPANSION_ANNOUNCE_10,
-        RecipeType.NULL,
-        ExpansionRecipes.NULL);
 
     public static final NetworkCraftingGridNewStyle NETWORK_CRAFTING_GRID_NEW_STYLE = new NetworkCraftingGridNewStyle(
         ExpansionItemsMenus.MENU_FUNCTIONAL_MACHINE,
@@ -1480,5 +1553,100 @@ public class ExpansionItems {
         ExpansionItemStacks.SUPER_TRASH,
         ExpansionWorkbench.TYPE,
         ExpansionRecipes.SUPER_TRASH
+    );
+
+    // Cellnet Drive
+    public static final CellDrive CELL_DRIVE = new CellDrive(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CELL_DRIVE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CELL_DRIVE);
+
+    // Cell Cleaner
+    public static final CellCleaner CELL_CLEANER = new CellCleaner(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CELL_CLEANER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CELL_CLEANER);
+
+    // Cell Converter
+    public static final CellConverter CELL_CONVERTER = new CellConverter(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CELL_CONVERTER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CELL_CONVERTER);
+
+    public static final AssemblyDrive ASSEMBLY_DRIVE = new AssemblyDrive(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.ASSEMBLY_DRIVE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ASSEMBLY_DRIVE);
+
+    public static final VoidCell VOID_CELL = new VoidCell(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.VOID_CELL,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.VOID_CELL);
+
+    public static final EnderDrive ENDER_DRIVE = new EnderDrive(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.ENDER_DRIVE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ENDER_DRIVE);
+
+    public static final AssemblyCard ASSEMBLY_CARD = new AssemblyCard(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.ASSEMBLY_CARD,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ASSEMBLY_CARD);
+
+    public static final AssemblyWorkshop ASSEMBLY_WORKSHOP = new AssemblyWorkshop(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.ASSEMBLY_WORKSHOP,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ASSEMBLY_WORKSHOP);
+
+    public static final ContainerFiller CONTAINER_FILLER = new ContainerFiller(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.CONTAINER_FILLER,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CONTAINER_FILLER);
+
+    public static final ChannelConfigurator CHANNEL_CONFIGURATOR = new ChannelConfigurator(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.CHANNEL_CONFIGURATOR,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.CHANNEL_CONFIGURATOR);
+
+    public static final OverclockCore OVERCLOCK_CORE = new OverclockCore(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.OVERCLOCK_CORE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.OVERCLOCK_CORE);
+
+
+    public static final SmartCore SMART_CORE = new SmartCore(
+        ExpansionItemsMenus.MENU_ITEMS,
+        ExpansionItemStacks.SMART_CORE,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.SMART_CORE);
+
+    public static final AssemblyMonitor ASSEMBLY_MONITOR = new AssemblyMonitor(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.ASSEMBLY_MONITOR,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.ASSEMBLY_MONITOR);
+
+    public static final DriveMonitor DRIVE_MONITOR = new DriveMonitor(
+        ExpansionItemsMenus.MENU_CARGO_SYSTEM,
+        ExpansionItemStacks.DRIVE_MONITOR,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.DRIVE_MONITOR);
+
+    public static final VisualGrid VISUAL_GRID = new VisualGrid(
+        ExpansionItemsMenus.MENU_FUNCTIONAL_MACHINE,
+        ExpansionItemStacks.VISUAL_GRID,
+        ExpansionWorkbench.TYPE,
+        ExpansionRecipes.VISUAL_GRID
     );
 }

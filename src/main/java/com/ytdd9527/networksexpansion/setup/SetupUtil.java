@@ -1,11 +1,18 @@
 package com.ytdd9527.networksexpansion.setup;
 
+import com.balugaq.netex.integrations.logitech.LinkBindingStore;
+import com.balugaq.netex.utils.Scheduling;
+import com.ytdd9527.networksexpansion.api.cell.CellTier;
+import com.ytdd9527.networksexpansion.core.items.SpecialSlimefunItem;
 import com.ytdd9527.networksexpansion.implementation.ExpansionItems;
 import com.ytdd9527.networksexpansion.implementation.ExpansionItemsMenus;
 import io.github.sefiraat.networks.Networks;
 import io.github.sefiraat.networks.slimefun.NetworkSlimefunItems;
 import net.guizhanss.slimefun4.utils.WikiUtils;
-import org.bukkit.Bukkit;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class SetupUtil {
 
@@ -19,6 +26,7 @@ public class SetupUtil {
             ExpansionItems.INFO_TOOL.registerThis(),
             ExpansionItems.DUE_MACHINE_CONFIGURATOR.registerThis(),
             ExpansionItems.ITEM_MOVER.registerThis(),
+            ExpansionItems.ITEM_FRAME_PASTE_STICK.registerThis(),
             ExpansionItems.STATUS_VIEWER.registerThis());
 
         /* cargo */
@@ -144,8 +152,45 @@ public class SetupUtil {
             ExpansionItems.STORAGE_CARD_CONVERTER.registerThis(),
             ExpansionItems.FACING_PRESETTER.registerThis(),
             ExpansionItems.SUPER_TRASH.registerThis(),
+//            ExpansionItems.VISUAL_GRID.registerThis(), // todo: 以后再写
             ExpansionItems.ADVANCED_AUTO_CRAFTING_TABLE.registerThis(),
             ExpansionItems.ADVANCED_AUTO_CRAFTING_TABLE_WITHHOLDING.registerThis());
+
+        ExpansionItemsMenus.SUB_MENU_TOOL.addTo(
+            ExpansionItems.ASSEMBLY_CARD.registerThis(),
+            ExpansionItems.CHAIN_MODULE_RANGE.registerThis(),
+            ExpansionItems.CHAIN_MODULE_CAPACITY.registerThis(),
+            ExpansionItems.CHAIN_MODULE_MODE.registerThis(),
+            ExpansionItems.CHAIN_MODULE_VANILLA.registerThis(),
+            ExpansionItems.CHAIN_MODULE_MULTI_DIRECTION.registerThis(),
+            ExpansionItems.CHAIN_MODULE_BINDING.registerThis(),
+            ExpansionItems.RUNE_COLLECT.registerThis(),
+            ExpansionItems.CHANNEL_CONFIGURATOR.registerThis(),
+            ExpansionItems.CHAIN_CONFIGURATOR.registerThis(),
+            ExpansionItems.CHAIN_BRUSH.registerThis(),
+            ExpansionItems.OVERCLOCK_CORE.registerThis(),
+            ExpansionItems.SMART_CORE.registerThis()
+        );
+
+        List<SpecialSlimefunItem> cells = new ArrayList<>(Arrays.stream(CellTier.values()).map(tier -> tier.register(ExpansionItemsMenus.MENU_ITEMS)).toList());
+        cells.add(CellTier.Unlimited.register(ExpansionItemsMenus.MENU_ITEMS));
+        cells.add(ExpansionItems.VOID_CELL.registerThis());
+        ExpansionItemsMenus.SUB_MENU_TOOL.addTo(cells);
+
+        ExpansionItemsMenus.SUB_MENU_CELLNET.addTo(
+            ExpansionItems.CELL_DRIVE.registerThis(),
+            ExpansionItems.CELL_CLEANER.registerThis(),
+            ExpansionItems.CELL_CONVERTER.registerThis(),
+            ExpansionItems.ASSEMBLY_DRIVE.registerThis(),
+            ExpansionItems.ENDER_DRIVE.registerThis(),
+            ExpansionItems.ASSEMBLY_WORKSHOP.registerThis(),
+            ExpansionItems.CONTAINER_FILLER.registerThis(),
+            ExpansionItems.ASSEMBLY_MONITOR.registerThis(),
+            ExpansionItems.DRIVE_MONITOR.registerThis(),
+            ExpansionItems.CHAIN_GRABBER.registerThis(),
+            ExpansionItems.CHAIN_PUSHER.registerThis(),
+            ExpansionItems.CHAIN_TRANSCEIVER.registerThis()
+        );
 
         ExpansionItemsMenus.SUB_MENU_BRIDGE.addTo(
             ExpansionItems.NETWORK_BRIDGE_ORDINAL.registerThis(),
@@ -244,16 +289,11 @@ public class SetupUtil {
 
         /* announce */
         ExpansionItemsMenus.SUB_MENU_ANNOUNCE.addTo(
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_1.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_2.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_3.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_4.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_5.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_6.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_7.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_8.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_9.registerThis(),
-            ExpansionItems.NTW_EXPANSION_ANNOUNCE_10.registerThis());
+            ExpansionItems.NTW_EXPANSION_ANNOUNCEMENT_01.registerThis(),
+            ExpansionItems.NTW_EXPANSION_ANNOUNCEMENT_02.registerThis(),
+            ExpansionItems.NTW_EXPANSION_ANNOUNCEMENT_03.registerThis(),
+            ExpansionItems.NTW_EXPANSION_ANNOUNCEMENT_04.registerThis(),
+            ExpansionItems.NTW_EXPANSION_ANNOUNCEMENT_05.registerThis());
     }
 
     private static void setupMenu() {
@@ -277,11 +317,13 @@ public class SetupUtil {
             ExpansionItemsMenus.MAIN_MENU_CARGO_SYSTEM,
             ExpansionItemsMenus.SUB_MENU_ADVANCED_STORAGE,
             ExpansionItemsMenus.SUB_MENU_NETWORKS_DRAWERS,
-            ExpansionItemsMenus.SUB_MENU_CARGO);
+            ExpansionItemsMenus.SUB_MENU_CARGO,
+            ExpansionItemsMenus.SUB_MENU_CELLNET);
         ExpansionItemsMenus.MAIN_MENU_CARGO_SYSTEM.addFrom(
             ExpansionItemsMenus.SUB_MENU_ADVANCED_STORAGE,
             ExpansionItemsMenus.SUB_MENU_NETWORKS_DRAWERS,
-            ExpansionItemsMenus.SUB_MENU_CARGO);
+            ExpansionItemsMenus.SUB_MENU_CARGO,
+            ExpansionItemsMenus.SUB_MENU_CELLNET);
 
         ExpansionItemsMenus.MAIN_ITEM_GROUP.addTo(
             ExpansionItemsMenus.MAIN_MENU_FUNCTIONAL_MACHINE,
@@ -319,8 +361,9 @@ public class SetupUtil {
         setupItem();
         setupWiki();
         setupIntegration();
+        Scheduling.runLater(LinkBindingStore::replayAll, 100L);
 
         // wait for logitech integration
-        Bukkit.getScheduler().runTaskLaterAsynchronously(Networks.getInstance(), SetupUtil::setupMenu, 2L);
+        Scheduling.runLaterAsync(SetupUtil::setupMenu, 2L);
     }
 }

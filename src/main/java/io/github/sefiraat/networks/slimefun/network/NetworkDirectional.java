@@ -7,6 +7,7 @@ import com.balugaq.netex.utils.NetworksVersionedEnchantment;
 import com.balugaq.netex.utils.NetworksVersionedParticle;
 import com.xzavier0722.mc.plugin.slimefun4.storage.controller.SlimefunBlockData;
 import com.xzavier0722.mc.plugin.slimefun4.storage.util.StorageCacheUtils;
+import com.ytdd9527.networksexpansion.utils.GhostItems;
 import com.ytdd9527.networksexpansion.utils.TextUtil;
 import com.ytdd9527.networksexpansion.utils.itemstacks.ItemStackUtil;
 import io.github.sefiraat.networks.NetworkStorage;
@@ -27,7 +28,7 @@ import me.mrCookieSlime.Slimefun.Objects.handlers.BlockTicker;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
-import net.guizhanss.guizhanlib.minecraft.helper.MaterialHelper;
+import net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.MaterialHelper;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -148,6 +149,7 @@ public abstract class NetworkDirectional extends NetworkObject {
             itemMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
         displayStack.setItemMeta(itemMeta);
+        GhostItems.mark(displayStack);
         return displayStack;
     }
 
@@ -174,12 +176,15 @@ public abstract class NetworkDirectional extends NetworkObject {
                 itemMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
             displayStack.setItemMeta(itemMeta);
+            GhostItems.mark(displayStack);
             return displayStack;
         } else {
             Material material = active ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE;
-            return ItemStackUtil.getCleanItem(new CustomItemStack(
+            ItemStack emptyPane = ItemStackUtil.getCleanItem(new CustomItemStack(
                 material,
                 String.format(Lang.getString("messages.normal-operation.directional.display_empty"), blockFace)));
+            GhostItems.mark(emptyPane);
+            return emptyPane;
         }
     }
 

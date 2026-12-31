@@ -6,6 +6,8 @@ import com.balugaq.netex.api.enums.QuickTransferMode;
 import com.balugaq.netex.api.enums.StorageUnitType;
 import com.balugaq.netex.api.helpers.Icon;
 import com.balugaq.netex.api.interfaces.ModellableItem;
+import com.balugaq.netex.integrations.logitech.DrawerVirtualCache;
+import com.balugaq.netex.integrations.logitech.LinkBindingStore;
 import com.balugaq.netex.utils.InventoryUtil;
 import com.balugaq.netex.utils.Lang;
 import com.jeff_media.morepersistentdatatypes.DataType;
@@ -43,7 +45,7 @@ import me.mrCookieSlime.Slimefun.Objects.handlers.BlockTicker;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
-import net.guizhanss.guizhanlib.minecraft.helper.inventory.ItemStackHelper;
+import net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.inventory.ItemStackHelper;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -120,6 +122,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
             public void newInstance(@NotNull BlockMenu menu, @NotNull Block b) {
                 Location l = b.getLocation();
                 requestData(l, getContainerId(l));
+                LinkBindingStore.replayDrawer(l);
                 // Restore mode
                 SlimefunBlockData blockData = StorageCacheUtils.getBlock(l);
                 String lock = null;
@@ -420,7 +423,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                 NetworkUtils.clearNearbyNetworks(blockMenu.getLocation());
                 if (StackUtils.itemsMatch(clickItem, Icon.ERROR_BORDER)) {
                     if (itemOnCursor.getType() != Material.AIR) {
-                        data.depositItemStack0(l, itemOnCursor, false, true);
+                        data.depositItemStack(l, itemOnCursor, false, true);
                     }
                 } else {
                     List<Integer> display = new ArrayList<>();
@@ -444,23 +447,23 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                             itemRequest.setAmount(take.getMaxStackSize() * 36);
                         }
 
-                        final ItemStack requestedItemStack = data.requestItem0(l, itemRequest, false);
-                        if (requestedItemStack != null) {
+                        final ItemStack requested = data.requestItem(l, itemRequest, false);
+                        if (requested != null) {
                             do {
                                 int max =
-                                    Math.min(requestedItemStack.getAmount(), requestedItemStack.getMaxStackSize());
-                                final ItemStack clone = StackUtils.getAsQuantity(requestedItemStack, max);
-                                requestedItemStack.setAmount(requestedItemStack.getAmount() - max);
+                                    Math.min(requested.getAmount(), requested.getMaxStackSize());
+                                final ItemStack clone = StackUtils.getAsQuantity(requested, max);
+                                requested.setAmount(requested.getAmount() - max);
                                 InventoryUtil.addItem(player, clone);
                                 if (clone.getAmount() > 0) {
-                                    data.depositItemStack0(l, clone, false);
+                                    data.depositItemStack(l, clone, false);
                                 }
-                            } while (requestedItemStack.getAmount() > 0);
+                            } while (requested.getAmount() > 0);
                         }
                     } else {
                         for (ItemStack each : player.getInventory().getStorageContents()) {
                             if (StackUtils.itemsMatch(each, take)) {
-                                data.depositItemStack0(l, each, true);
+                                data.depositItemStack(l, each, true);
                             }
                         }
                     }
@@ -578,7 +581,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                                 return;
                             }
 
-                            final int left = (int) quantumAmount - canAdd;
+                            final long left = quantumAmount - canAdd;
                             if (left > 0) {
                                 quantumCache.setAmount(left);
                                 DataTypeMethods.setCustom(
@@ -593,7 +596,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                             }
                             final ItemStack clone = quantumCache.getItemStack().clone();
                             clone.setAmount(canAdd);
-                            thisStorage.depositItemStack0(location, clone, true);
+                            thisStorage.depositItemStack(location, clone, true);
                             player.sendMessage(Lang.getString("messages.completed-operation.drawer.deposited_item"));
                             return;
                         }
@@ -624,7 +627,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                                 }
                                 final ItemStack clone = sample.clone();
 
-                                thisStorage.requestItem0(location, new ItemRequest(clone, canAdd), false);
+                                thisStorage.requestItem(location, new ItemRequest(clone, canAdd), false);
                                 storages.put(location, thisStorage);
 
                                 quantumCache = new QuantumCache(clone, canAdd, quantumLimit, false, false);
@@ -651,7 +654,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                                 }
                                 final ItemStack clone = sample.clone();
 
-                                thisStorage.requestItem0(location, new ItemRequest(clone, canAdd));
+                                thisStorage.requestItem(location, new ItemRequest(clone, canAdd));
                                 storages.put(location, thisStorage);
 
                                 quantumCache =
@@ -711,7 +714,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                             }
                             int before = stored.getAmount();
                             String name = ItemStackHelper.getDisplayName(stored);
-                            thisStorage.depositItemStack0(location, stored, true);
+                            thisStorage.depositItemStack(location, stored, true);
                             int left = stored.getAmount();
                             ItemMover.setStoredAmount(itemStack, exist - (before - left));
                             player.sendMessage(String.format(
@@ -722,13 +725,13 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                         case TO_QUANTUM -> {
                             ItemRequest itemRequest = new ItemRequest(sample, each.getAmount());
                             int before = each.getAmount();
-                            ItemStack fetched = thisStorage.requestItem0(location, itemRequest, false);
+                            ItemStack fetched = thisStorage.requestItem(location, itemRequest, false);
                             if (fetched != null) {
                                 String name = ItemStackHelper.getDisplayName(fetched);
                                 ItemMover.depositItem(itemStack, fetched);
                                 int left = fetched.getAmount();
                                 if (fetched.getAmount() > 0) {
-                                    thisStorage.depositItemStack0(location, fetched, false);
+                                    thisStorage.depositItemStack(location, fetched, false);
                                 }
                                 player.sendMessage(String.format(
                                     Lang.getString("messages.completed-operation.drawer.transferred_to_item_mover"),
@@ -830,7 +833,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
                 Location currLoc = data.getLastLocation();
                 p.sendMessage(TextUtil.YELLOW
                     + (currLoc.getWorld() == null
-                    ? "Unknown"
+                    ? Lang.getString("messages.unsupported-operation.drawer.unknown-world")
                     : currLoc.getWorld().getName()) + " " + TextUtil.GRAY + "| " + TextUtil.YELLOW
                     + currLoc.getBlockX() + TextUtil.GRAY + "/" + TextUtil.YELLOW
                     + currLoc.getBlockY() + TextUtil.GRAY + "/" + TextUtil.YELLOW + currLoc.getBlockZ()
@@ -904,6 +907,7 @@ public class NetworksDrawer extends SpecialSlimefunItem implements DistinctiveIt
 
         // Remove data cache
         StorageUnitData data = storages.remove(l);
+        DrawerVirtualCache.removeDrawer(l);
         b.setType(Material.AIR);
         // Drop custom item if data exists
         if (data != null) {
